@@ -1,102 +1,76 @@
 import java.util.*;
 
-// Domain Model: Room
-class Room {
-    private String type;
-    private double price;
-    private String amenities;
+// Reservation class representing a guest booking request
+class Reservation {
 
-    public Room(String type, double price, String amenities) {
-        this.type = type;
-        this.price = price;
-        this.amenities = amenities;
+    private String guestName;
+    private String roomType;
+
+    public Reservation(String guestName, String roomType) {
+        this.guestName = guestName;
+        this.roomType = roomType;
     }
 
-    public String getType() {
-        return type;
+    public String getGuestName() {
+        return guestName;
     }
 
-    public double getPrice() {
-        return price;
+    public String getRoomType() {
+        return roomType;
     }
 
-    public String getAmenities() {
-        return amenities;
-    }
-
-    public void displayDetails() {
-        System.out.println("Room Type: " + type);
-        System.out.println("Price per Night: ₹" + price);
-        System.out.println("Amenities: " + amenities);
+    public void displayReservation() {
+        System.out.println("Guest: " + guestName + " | Requested Room: " + roomType);
     }
 }
 
-// Inventory (State Holder)
-class Inventory {
 
-    private Map<String, Integer> roomAvailability = new HashMap<>();
+// Booking Request Queue (FIFO)
+class BookingRequestQueue {
 
-    public void addRoomType(String type, int count) {
-        roomAvailability.put(type, count);
+    private Queue<Reservation> requestQueue = new LinkedList<>();
+
+    // Add booking request to queue
+    public void addRequest(Reservation reservation) {
+        requestQueue.offer(reservation);
+        System.out.println("Booking request received from " + reservation.getGuestName());
     }
 
-    public int getAvailability(String type) {
-        return roomAvailability.getOrDefault(type, 0);
-    }
+    // Display all requests in queue
+    public void showRequests() {
 
-    public Set<String> getRoomTypes() {
-        return roomAvailability.keySet();
-    }
-}
+        if (requestQueue.isEmpty()) {
+            System.out.println("No booking requests available.");
+            return;
+        }
 
-// Search Service (Read-Only Access)
-class SearchService {
+        System.out.println("\nBooking Requests in Arrival Order:");
 
-    public void searchRooms(Inventory inventory, Map<String, Room> roomCatalog) {
-
-        System.out.println("Available Rooms:");
-        System.out.println("--------------------------");
-
-        for (String type : inventory.getRoomTypes()) {
-
-            int available = inventory.getAvailability(type);
-
-            // Validation: show only available rooms
-            if (available > 0) {
-
-                Room room = roomCatalog.get(type);
-
-                if (room != null) {
-                    room.displayDetails();
-                    System.out.println("Available Count: " + available);
-                    System.out.println("--------------------------");
-                }
-            }
+        for (Reservation r : requestQueue) {
+            r.displayReservation();
         }
     }
 }
+
 
 // Main Class
 public class BookMyStayApp {
 
     public static void main(String[] args) {
 
-        // Create Inventory
-        Inventory inventory = new Inventory();
+        BookingRequestQueue bookingQueue = new BookingRequestQueue();
 
-        inventory.addRoomType("Single", 5);
-        inventory.addRoomType("Double", 3);
-        inventory.addRoomType("Suite", 0); // Not available
+        // Simulating guest booking requests
+        Reservation r1 = new Reservation("Alice", "Single");
+        Reservation r2 = new Reservation("Bob", "Double");
+        Reservation r3 = new Reservation("Charlie", "Suite");
 
-        // Create Room Catalog
-        Map<String, Room> roomCatalog = new HashMap<>();
+        // Add requests to queue (FIFO)
+        bookingQueue.addRequest(r1);
+        bookingQueue.addRequest(r2);
+        bookingQueue.addRequest(r3);
 
-        roomCatalog.put("Single", new Room("Single", 1000, "WiFi, AC, TV"));
-        roomCatalog.put("Double", new Room("Double", 1800, "WiFi, AC, TV, Mini Fridge"));
-        roomCatalog.put("Suite", new Room("Suite", 3500, "WiFi, AC, TV, Jacuzzi, Living Area"));
-
-        // Guest searches for rooms
-        SearchService searchService = new SearchService();
-        searchService.searchRooms(inventory, roomCatalog);
+        // Show all queued requests
+        bookingQueue.showRequests();
     }
 }
